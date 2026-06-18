@@ -1,0 +1,576 @@
+<html lang="ko"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIETMATE | RECIPES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@300;400;500;600;700;900&amp;display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --yellow:#FFCB00;
+  --dark:#111;
+  --red:#E8001A;
+  --white:#fff;
+  --gray:#f5f5f5;
+  --font-display:'Bebas Neue',sans-serif;
+  --font-body:'Inter',sans-serif;
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{font-family:var(--font-body);background:#fff;color:var(--dark);overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:60px;background:var(--yellow);border-bottom:1px solid rgba(0,0,0,0.08)}
+.nav-logo{font-family:var(--font-display);font-size:28px;letter-spacing:2px;cursor:pointer;text-decoration:none;color:var(--dark)}
+.nav-logo span{color:var(--red)}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{text-decoration:none;color:var(--dark);font-size:13px;font-weight:500;letter-spacing:1px;text-transform:uppercase;padding:4px 0;border-bottom:2px solid transparent;transition:all .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--red);border-bottom-color:var(--red)}
+
+/* SECTIONS */
+section{min-height:100vh;padding-top:60px}
+
+/* ===== RECIPES ===== */
+#recipes{background:#f9f9f9;padding:80px 40px 60px;position:relative;overflow:hidden}
+.recipes-bg-fill{position:absolute;inset:0;z-index:0;display:grid;grid-template-columns:repeat(8,1fr);gap:0;opacity:.07;filter:grayscale(1);pointer-events:none;transform:rotate(-3deg) scale(1.15)}
+.recipes-bg-fill div{aspect-ratio:1;background-size:cover;background-position:center}
+.section-eyebrow{font-size:11px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--red);margin-bottom:12px}
+.section-title{font-family:var(--font-display);font-size:clamp(48px,7vw,96px);line-height:0.9;color:var(--dark);margin-bottom:32px}
+.recipes-header{max-width:1200px;margin:0 auto 40px;display:flex;align-items:flex-end;justify-content:space-between;position:relative;z-index:1}
+.recipes-filter{display:flex;gap:8px;flex-wrap:wrap}
+.filter-btn{padding:8px 20px;border:1.5px solid var(--dark);background:transparent;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.filter-btn:hover,.filter-btn.active{background:var(--dark);color:var(--yellow)}
+.saved-btn{padding:8px 20px;background:var(--red);color:#fff;border:none;font-size:12px;font-weight:600;letter-spacing:1px;cursor:pointer;transition:all .2s}
+.saved-btn:hover{background:#c0001a}
+
+.recipe-scroll-wrap{max-width:1200px;margin:0 auto;overflow-x:auto;scrollbar-width:thin;padding-bottom:12px;position:relative;z-index:1;scroll-snap-type:x mandatory;-webkit-mask-image:linear-gradient(to right,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(to right,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.recipe-row{display:flex;gap:20px;width:max-content;padding-bottom:8px;padding-left:4px;padding-right:4px}
+.recipe-card{width:240px;flex-shrink:0;background:#fff;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s;position:relative;scroll-snap-align:start}
+.recipe-bg-label{position:absolute;bottom:-6px;left:-4px;font-family:var(--font-display);font-size:30px;line-height:0.85;letter-spacing:-1px;color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,0.75);text-transform:uppercase;z-index:2;pointer-events:none;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,0.25)}
+.recipe-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,0.12)}
+.recipe-img{height:160px;overflow:hidden;position:relative}
+.recipe-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.22,1,.36,1),filter .4s}
+.recipe-card:hover .recipe-img img{transform:scale(1.12) rotate(1.2deg);filter:brightness(1.08) saturate(1.15)}
+.recipe-img::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,0.55) 45%,transparent 60%);transform:translateX(-120%);transition:transform .6s ease;pointer-events:none}
+.recipe-card:hover .recipe-img::after{transform:translateX(120%)}
+.recipe-overlay{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,0.78));display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;height:100%;opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s}
+.recipe-card:hover .recipe-overlay{opacity:1;transform:translateY(0)}
+.recipe-overlay span{color:#fff;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.recipe-badge{position:absolute;top:10px;left:10px;padding:3px 8px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.badge-top{background:#fff;color:var(--red)}
+.badge-vegan{background:#16a34a;color:#fff}
+.badge-keto{background:var(--red);color:#fff}
+.badge-saved{background:var(--yellow);color:var(--dark)}
+.recipe-info{padding:14px}
+.recipe-name{font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.recipe-meta{font-size:11px;color:#888;letter-spacing:.5px}
+.save-icon{position:absolute;top:10px;right:10px;width:28px;height:28px;background:rgba(255,255,255,0.9);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;z-index:1}
+.save-icon:hover{background:var(--yellow)}
+.save-icon.saved{background:var(--yellow)}
+
+.section-label{max-width:1200px;margin:32px auto 16px;display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.section-label::before{content:'';width:4px;height:20px;background:var(--red);display:block}
+.section-label span{font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.scroll-hint{font-size:11px;color:#999;letter-spacing:1px;margin-left:auto;display:flex;align-items:center;gap:6px}
+.scroll-hint svg{animation:scrollHint 1.4s ease-in-out infinite}
+@keyframes scrollHint{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+/* All recipes grid fill */
+.all-recipes-label{max-width:1200px;margin:56px auto 16px;position:relative;z-index:1}
+.all-recipes-grid{max-width:1200px;margin:0 auto;position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+
+/* Recipe Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:2000;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:60px 20px}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;max-width:760px;width:100%;margin:auto;position:relative}
+.modal-hero{height:320px;overflow:hidden;position:relative}
+.modal-hero img{width:100%;height:100%;object-fit:cover}
+.modal-hero-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.8));padding:24px}
+.modal-hero-title{font-family:var(--font-display);font-size:48px;color:#fff;line-height:1}
+.modal-hero-meta{font-size:12px;color:rgba(255,255,255,0.8);letter-spacing:1px;margin-top:4px}
+.modal-close{position:absolute;top:16px;right:16px;width:36px;height:36px;background:rgba(0,0,0,0.6);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10}
+.modal-body{padding:32px}
+.modal-body h3{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:12px;margin-top:24px}
+.modal-body h3:first-child{margin-top:0}
+.ingredients-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;list-style:none}
+.ingredients-list li{font-size:14px;padding:6px 0;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;gap:8px}
+.ingredients-list li::before{content:'';width:6px;height:6px;background:var(--red);border-radius:50%;flex-shrink:0}
+.steps-list{list-style:none;counter-reset:step}
+.steps-list li{counter-increment:step;display:flex;gap:16px;margin-bottom:16px;font-size:14px;line-height:1.7}
+.steps-list li::before{content:counter(step);width:28px;height:28px;background:var(--dark);color:var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+.video-link{display:flex;align-items:center;gap:10px;padding:14px 20px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;font-size:13px;letter-spacing:1px;transition:background .2s;margin-top:16px}
+.video-link:hover{background:#c0001a}
+
+/* Saved Panel */
+.saved-panel{position:fixed;right:-400px;top:60px;bottom:0;width:360px;background:#fff;z-index:1500;transition:right .3s;box-shadow:-4px 0 24px rgba(0,0,0,0.1);overflow-y:auto;padding:24px}
+.saved-panel.open{right:0}
+.saved-panel-title{font-family:var(--font-display);font-size:32px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
+.saved-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #eee;cursor:pointer;transition:background .2s}
+.saved-item:hover{background:#fff8e0}
+.saved-item img{width:60px;height:60px;object-fit:cover;flex-shrink:0}
+.saved-item-info .si-name{font-weight:700;font-size:13px;text-transform:uppercase}
+.saved-item-info .si-meta{font-size:11px;color:#888;margin-top:2px}
+.empty-saved{text-align:center;color:#aaa;font-size:13px;padding:40px 0}
+
+/* Custom cursor */
+.cursor{width:20px;height:20px;border:2px solid var(--red);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transition:transform .15s,background .2s;transform:translate(-50%,-50%)}
+.cursor.hover{background:var(--red);transform:translate(-50%,-50%) scale(1.5)}
+.cursor-ring{width:38px;height:38px;border:1px solid rgba(232,0,26,0.35);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,opacity .3s,border-color .3s}
+.cursor-ring.hover{width:56px;height:56px;border-color:var(--red);opacity:.9}
+
+/* ===== HIP ENHANCEMENTS ===== */
+body{animation:pageIn .5s ease both;cursor:none}
+a,button,input{cursor:none}
+@keyframes pageIn{from{opacity:0}to{opacity:1}}
+.nav-logo{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.nav-logo:hover{transform:scale(1.08) rotate(-3deg)}
+.nav-links a{position:relative}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:-1px;width:100%;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1)}
+.recipe-card{transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease}
+.recipe-card:hover{transform:translateY(-8px) rotate(-.6deg) scale(1.015)}
+.filter-btn{transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
+.filter-btn:active{transform:scale(.92)}
+.saved-btn{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease}
+.saved-btn:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(232,0,26,0.3)}
+.save-icon{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes heartPop{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
+.save-icon.pop{animation:heartPop .35s ease}
+.modal-box{animation:modalIn .35s cubic-bezier(.22,1,.36,1)}
+@keyframes modalIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-close{transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s}
+.modal-close:hover{transform:rotate(90deg);background:var(--red)}
+.video-link{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease}
+.video-link:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(232,0,26,0.3)}
+.saved-panel{transition:right .4s cubic-bezier(.22,1,.36,1)}
+.saved-item{transition:transform .2s ease,background .2s}
+.saved-item:hover{transform:translateX(-4px)}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+::-webkit-scrollbar{height:4px;width:4px}
+::-webkit-scrollbar-track{background:#f1f1f1}
+::-webkit-scrollbar-thumb{background:var(--dark)}
+
+@media(max-width:768px){
+  nav{padding:0 16px}
+  .nav-links{gap:16px}
+  .nav-links a{font-size:11px}
+  #recipes{padding:80px 20px 40px}
+}
+</style>
+</head>
+<body class="">
+
+<div class="cursor" id="cursor" style="left: 1131px; top: 250px;"></div>
+<div class="cursor-ring" id="cursor-ring" style="left: 1326px; top: 314px;"></div>
+
+<!-- NAVIGATION -->
+<nav>
+  <a class="nav-logo" href="index.html">DIET<span>MATE</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">HOME</a></li>
+    <li><a href="bmi.html">BMI</a></li>
+    <li><a href="recipes.html" class="active">RECIPES</a></li>
+    <li><a href="fridge.html">FRIDGE AI</a></li>
+    <li><a href="calendar.html">CALENDAR</a></li>
+    <li><a href="community.html">COMMUNITY</a></li>
+  </ul>
+</nav>
+
+<!-- ====== RECIPES ====== -->
+<section id="recipes">
+  <div class="recipes-bg-fill" id="recipes-bg-fill"><div style="background-image:url('https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1559847844-5315695dadae?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1544025162-d76694265947?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1558030006-450675393462?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1547592180-85f173990554?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1559847844-5315695dadae?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1544025162-d76694265947?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1558030006-450675393462?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1547592180-85f173990554?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1559847844-5315695dadae?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1544025162-d76694265947?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1558030006-450675393462?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1547592180-85f173990554?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1559847844-5315695dadae?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1544025162-d76694265947?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1558030006-450675393462?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1547592180-85f173990554?w=400&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&amp;q=80')"></div></div>
+  <div class="recipes-header">
+    <div>
+      <p class="section-eyebrow">DIET RECIPES</p>
+      <h2 class="section-title" style="font-size:clamp(40px,5vw,72px);margin-bottom:0">식단 레시피</h2>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+      <button class="saved-btn" onclick="toggleSavedPanel()">저장된 레시피 ♥ <span id="saved-count">1</span></button>
+      <div class="recipes-filter">
+        <button class="filter-btn active" onclick="filterRecipes('all',this)">ALL</button>
+        <button class="filter-btn" onclick="filterRecipes('breakfast',this)">BREAKFAST</button>
+        <button class="filter-btn" onclick="filterRecipes('lunch',this)">LUNCH</button>
+        <button class="filter-btn" onclick="filterRecipes('dinner',this)">DINNER</button>
+        <button class="filter-btn" onclick="filterRecipes('vegan',this)">VEGAN</button>
+        <button class="filter-btn" onclick="filterRecipes('keto',this)">KETO</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width:1200px;margin:0 auto;position:relative;z-index:1;display:flex;align-items:center">
+    <div class="section-label" style="margin:32px 0 16px;flex:1"><span>TOP PICKS</span></div>
+    <div class="scroll-hint">옆으로 스크롤 <svg width="16" height="10" viewBox="0 0 16 10" fill="none"><path d="M1 5H15M15 5L11 1M15 5L11 9" stroke="#999" stroke-width="1.4"></path></svg></div>
+  </div>
+  <div class="recipe-scroll-wrap" id="recipe-scroll-top">
+    <div class="recipe-row" id="recipe-row-top"><div class="recipe-card reveal in" data-id="1" onclick="openRecipe(1)" style="transition-delay: 0s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?w=400&amp;q=80" alt="오버나잇 오츠" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate1/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      <span class="recipe-badge badge-top">TOP</span>
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,1)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">오버나잇 오츠</div>
+      <div class="recipe-meta">BREAKFAST · 5분 · 380KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal in" data-id="2" onclick="openRecipe(2)" style="transition-delay: 0.06s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1559847844-5315695dadae?w=400&amp;q=80" alt="연어 포케" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate2/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      <span class="recipe-badge badge-top">TOP</span>
+      <div class="recipe-bg-label">SALMON POKE</div>
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,2)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">연어 포케</div>
+      <div class="recipe-meta">LUNCH · 15분 · 520KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal in" data-id="3" onclick="openRecipe(3)" style="transition-delay: 0.12s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&amp;q=80" alt="그린 디톡스 샐러드" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate3/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      <span class="recipe-badge badge-vegan">VEGAN</span>
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,3)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">그린 디톡스 샐러드</div>
+      <div class="recipe-meta">DINNER · 10분 · 290KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal in" data-id="4" onclick="openRecipe(4)" style="transition-delay: 0.18s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=400&amp;q=80" alt="린 스테이크" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate4/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      <span class="recipe-badge badge-keto">KETO</span>
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,4)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">린 스테이크</div>
+      <div class="recipe-meta">DINNER · 20분 · 610KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal in" data-id="5" onclick="openRecipe(5)" style="transition-delay: 0.24s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400&amp;q=80" alt="아보카도 토스트" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate5/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      
+      
+    </div>
+    <button class="save-icon saved" onclick="toggleSave(event,5)">♥</button>
+    <div class="recipe-info">
+      <div class="recipe-name">아보카도 토스트</div>
+      <div class="recipe-meta">BREAKFAST · 10분 · 380KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal" data-id="6" onclick="openRecipe(6)" style="transition-delay: 0.3s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&amp;q=80" alt="치킨 샐러드" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate6/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,6)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">치킨 샐러드</div>
+      <div class="recipe-meta">LUNCH · 15분 · 420KCAL</div>
+    </div>
+  </div></div>
+  </div>
+  <div style="max-width:1200px;margin:0 auto">
+    <div class="section-label"><span>HIGH PROTEIN TRENDS</span></div>
+  </div>
+  <div class="recipe-scroll-wrap" id="recipe-scroll-bottom">
+    <div class="recipe-row" id="recipe-row-bottom"><div class="recipe-card reveal in" data-id="7" onclick="openRecipe(7)" style="transition-delay: 0s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?w=400&amp;q=80" alt="퀴노아 볼" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate7/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      <span class="recipe-badge badge-vegan">VEGAN</span>
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,7)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">퀴노아 볼</div>
+      <div class="recipe-meta">DINNER · 20분 · 380KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal in" data-id="8" onclick="openRecipe(8)" style="transition-delay: 0.06s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1558030006-450675393462?w=400&amp;q=80" alt="스테이크 아스파라거스" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate8/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      <span class="recipe-badge badge-keto">KETO</span>
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,8)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">스테이크 아스파라거스</div>
+      <div class="recipe-meta">DINNER · 25분 · 520KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal in" data-id="9" onclick="openRecipe(9)" style="transition-delay: 0.12s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=400&amp;q=80" alt="참치 라이스볼" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate9/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,9)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">참치 라이스볼</div>
+      <div class="recipe-meta">LUNCH · 10분 · 440KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal in" data-id="10" onclick="openRecipe(10)" style="transition-delay: 0.18s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&amp;q=80" alt="로스티드 베지" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate10/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      <span class="recipe-badge badge-vegan">VEGAN</span>
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,10)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">로스티드 베지</div>
+      <div class="recipe-meta">DINNER · 35분 · 310KCAL</div>
+    </div>
+  </div></div>
+  </div>
+
+  <div class="all-recipes-label">
+    <div class="section-label"><span>전체 레시피</span></div>
+  </div>
+  <div class="all-recipes-grid" id="all-recipes-grid"><div class="recipe-card reveal in" data-id="1" onclick="openRecipe(1)" style="transition-delay: 0.24s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?w=400&amp;q=80" alt="오버나잇 오츠" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate1/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      <span class="recipe-badge badge-top">TOP</span>
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,1)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">오버나잇 오츠</div>
+      <div class="recipe-meta">BREAKFAST · 5분 · 380KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal in" data-id="2" onclick="openRecipe(2)" style="transition-delay: 0.3s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1559847844-5315695dadae?w=400&amp;q=80" alt="연어 포케" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate2/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      <span class="recipe-badge badge-top">TOP</span>
+      <div class="recipe-bg-label">SALMON POKE</div>
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,2)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">연어 포케</div>
+      <div class="recipe-meta">LUNCH · 15분 · 520KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal in" data-id="3" onclick="openRecipe(3)" style="transition-delay: 0s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&amp;q=80" alt="그린 디톡스 샐러드" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate3/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      <span class="recipe-badge badge-vegan">VEGAN</span>
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,3)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">그린 디톡스 샐러드</div>
+      <div class="recipe-meta">DINNER · 10분 · 290KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal in" data-id="4" onclick="openRecipe(4)" style="transition-delay: 0.06s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=400&amp;q=80" alt="린 스테이크" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate4/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      <span class="recipe-badge badge-keto">KETO</span>
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,4)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">린 스테이크</div>
+      <div class="recipe-meta">DINNER · 20분 · 610KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal in" data-id="5" onclick="openRecipe(5)" style="transition-delay: 0.12s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400&amp;q=80" alt="아보카도 토스트" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate5/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      
+      
+    </div>
+    <button class="save-icon saved" onclick="toggleSave(event,5)">♥</button>
+    <div class="recipe-info">
+      <div class="recipe-name">아보카도 토스트</div>
+      <div class="recipe-meta">BREAKFAST · 10분 · 380KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal" data-id="6" onclick="openRecipe(6)" style="transition-delay: 0.18s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&amp;q=80" alt="치킨 샐러드" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate6/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,6)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">치킨 샐러드</div>
+      <div class="recipe-meta">LUNCH · 15분 · 420KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal" data-id="7" onclick="openRecipe(7)" style="transition-delay: 0.24s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?w=400&amp;q=80" alt="퀴노아 볼" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate7/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      <span class="recipe-badge badge-vegan">VEGAN</span>
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,7)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">퀴노아 볼</div>
+      <div class="recipe-meta">DINNER · 20분 · 380KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal" data-id="8" onclick="openRecipe(8)" style="transition-delay: 0.3s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1558030006-450675393462?w=400&amp;q=80" alt="스테이크 아스파라거스" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate8/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      <span class="recipe-badge badge-keto">KETO</span>
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,8)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">스테이크 아스파라거스</div>
+      <div class="recipe-meta">DINNER · 25분 · 520KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal" data-id="9" onclick="openRecipe(9)" style="transition-delay: 0s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=400&amp;q=80" alt="참치 라이스볼" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate9/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,9)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">참치 라이스볼</div>
+      <div class="recipe-meta">LUNCH · 10분 · 440KCAL</div>
+    </div>
+  </div><div class="recipe-card reveal" data-id="10" onclick="openRecipe(10)" style="transition-delay: 0.06s;">
+    <div class="recipe-img">
+      <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&amp;q=80" alt="로스티드 베지" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate10/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      <span class="recipe-badge badge-vegan">VEGAN</span>
+      
+    </div>
+    <button class="save-icon " onclick="toggleSave(event,10)">♡</button>
+    <div class="recipe-info">
+      <div class="recipe-name">로스티드 베지</div>
+      <div class="recipe-meta">DINNER · 35분 · 310KCAL</div>
+    </div>
+  </div></div>
+</section>
+
+<!-- Recipe Modal -->
+<div class="modal-overlay" id="recipe-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeRecipeModal()">✕</button>
+    <div class="modal-hero">
+      <img id="modal-img" src="https://images.unsplash.com/photo-1544025162-d76694265947?w=400&amp;q=80" alt="" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate-modal/600/400'">
+      <div class="modal-hero-overlay">
+        <div class="modal-hero-title" id="modal-title">린 스테이크</div>
+        <div class="modal-hero-meta" id="modal-meta">DINNER · 20분 · 610KCAL</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <h3>재료</h3>
+      <ul class="ingredients-list" id="modal-ingredients"><li>안심 스테이크 200g</li><li>로즈마리 2줄기</li><li>마늘 3쪽</li><li>버터 1큰술</li><li>올리브오일</li><li>소금</li><li>후추</li><li>아스파라거스</li></ul>
+      <h3>만드는 방법</h3>
+      <ol class="steps-list" id="modal-steps"><li>스테이크를 실온에 30분 꺼내 둡니다.</li><li>소금과 후추로 밑간합니다.</li><li>팬을 강불로 달구고 올리브오일을 두릅니다.</li><li>스테이크를 앞뒤로 2-3분씩 굽습니다.</li><li>버터, 마늘, 로즈마리를 넣고 1분간 바스팅합니다.</li><li>5분 레스팅 후 썰어 아스파라거스와 함께 서빙합니다.</li></ol>
+      <a class="video-link" id="modal-video" href="https://www.youtube.com/results?search_query=스테이크+굽기" target="_blank">▶ 유튜브 레시피 영상 보기</a>
+    </div>
+  </div>
+</div>
+
+<!-- Saved Panel -->
+<div class="saved-panel" id="saved-panel">
+  <div class="saved-panel-title">저장 목록 <button onclick="toggleSavedPanel()" style="background:none;border:none;font-size:18px;cursor:pointer">✕</button></div>
+  <div id="saved-list"><div class="saved-item" onclick="openRecipe(5)"><img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400&amp;q=80" alt="아보카도 토스트"><div class="saved-item-info"><div class="si-name">아보카도 토스트</div><div class="si-meta">BREAKFAST · 380KCAL</div></div></div></div>
+</div>
+
+<script>
+// ===== DATA =====
+const RECIPES = [
+  {id:1,name:'오버나잇 오츠',type:'breakfast',tag:'TOP',kcal:380,time:'5분',category:'breakfast',img:'https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?w=400&q=80',ingredients:['귀리 1컵','우유 200ml','꿀 1큰술','바나나 1개','블루베리 한줌','치아씨드 1큰술','바닐라 에센스','아몬드 슬라이스'],steps:['귀리, 우유, 꿀, 바닐라 에센스를 용기에 넣고 잘 섞습니다.','치아씨드를 넣고 다시 섞어줍니다.','냉장고에 최소 6시간 또는 하룻밤 보관합니다.','먹기 직전 바나나와 블루베리를 올려 마무리합니다.','취향에 따라 견과류를 추가해 드세요.'],video:'https://www.youtube.com/results?search_query=오버나잇+오츠+레시피'},
+  {id:2,name:'연어 포케',enLabel:'SALMON POKE',type:'lunch',tag:'TOP',kcal:520,time:'15분',category:'lunch',img:'https://images.unsplash.com/photo-1559847844-5315695dadae?w=400&q=80',ingredients:['신선한 연어 150g','밥 1공기','아보카도 1/2개','오이 1/4개','에다마메 1/4컵','간장 2큰술','참기름 1큰술','레몬즙','김 가루'],steps:['연어를 깍둑썰기합니다.','간장, 참기름, 레몬즙으로 소스를 만들어 연어에 버무립니다.','밥을 그릇에 담고 연어를 올립니다.','아보카도, 오이, 에다마메를 보기 좋게 올립니다.','참깨와 김 가루를 뿌려 완성합니다.'],video:'https://www.youtube.com/results?search_query=연어+포케+레시피'},
+  {id:3,name:'그린 디톡스 샐러드',type:'dinner',tag:'VEGAN',kcal:290,time:'10분',category:'vegan',img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=80',ingredients:['케일 2줌','시금치 1줌','아보카도 1개','방울토마토 10개','오이 1/2개','병아리콩 1/2컵','호박씨','레몬 드레싱'],steps:['케일과 시금치를 씻어 물기를 제거합니다.','아보카도를 슬라이스하고 방울토마토를 반으로 자릅니다.','모든 채소를 큰 그릇에 담습니다.','레몬즙, 올리브오일, 소금, 후추로 드레싱을 만듭니다.','병아리콩과 호박씨를 올리고 드레싱을 뿌려 완성합니다.'],video:'https://www.youtube.com/results?search_query=그린+샐러드+레시피'},
+  {id:4,name:'린 스테이크',type:'dinner',tag:'KETO',kcal:610,time:'20분',category:'keto',img:'https://images.unsplash.com/photo-1544025162-d76694265947?w=400&q=80',ingredients:['안심 스테이크 200g','로즈마리 2줄기','마늘 3쪽','버터 1큰술','올리브오일','소금','후추','아스파라거스'],steps:['스테이크를 실온에 30분 꺼내 둡니다.','소금과 후추로 밑간합니다.','팬을 강불로 달구고 올리브오일을 두릅니다.','스테이크를 앞뒤로 2-3분씩 굽습니다.','버터, 마늘, 로즈마리를 넣고 1분간 바스팅합니다.','5분 레스팅 후 썰어 아스파라거스와 함께 서빙합니다.'],video:'https://www.youtube.com/results?search_query=스테이크+굽기'},
+  {id:5,name:'아보카도 토스트',type:'breakfast',tag:null,kcal:380,time:'10분',category:'breakfast',img:'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400&q=80',ingredients:['통밀빵 2장','아보카도 1개','레몬즙 1큰술','소금','후추','레드페퍼 플레이크','달걀 2개','마이크로그린'],steps:['아보카도를 반으로 잘라 씨를 제거하고 스매시합니다.','레몬즙, 소금, 후추로 간을 맞춥니다.','빵을 노릇하게 토스트합니다.','아보카도를 빵에 골고루 펴 바릅니다.','수란이나 반숙 달걀을 올리고 레드페퍼와 마이크로그린으로 마무리합니다.'],video:'https://www.youtube.com/results?search_query=아보카도+토스트+레시피'},
+  {id:6,name:'치킨 샐러드',type:'lunch',tag:null,kcal:420,time:'15분',category:'lunch',img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=80',ingredients:['닭가슴살 150g','로메인 상추','방울토마토','오이','파르메산 치즈','크루통','시저 드레싱'],steps:['닭가슴살을 삶아 결대로 찢습니다.','채소를 씻어 먹기 좋은 크기로 자릅니다.','시저 드레싱을 만들거나 기성품을 사용합니다.','모든 재료를 섞고 드레싱을 뿌립니다.','파르메산 치즈와 크루통으로 마무리합니다.'],video:'https://www.youtube.com/results?search_query=치킨+시저+샐러드'},
+  {id:7,name:'퀴노아 볼',type:'dinner',tag:'VEGAN',kcal:380,time:'20분',category:'vegan',img:'https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?w=400&q=80',ingredients:['퀴노아 1컵','구운 채소 모둠','아보카도 1/2개','후무스 2큰술','레몬즙','올리브오일','소금','허브 모듬'],steps:['퀴노아를 2배 물에 20분간 삶습니다.','채소를 오일에 볶거나 굽습니다.','퀴노아를 그릇에 담습니다.','채소와 아보카도를 올립니다.','후무스와 레몬 드레싱으로 마무리합니다.'],video:'https://www.youtube.com/results?search_query=퀴노아+볼+레시피'},
+  {id:8,name:'스테이크 아스파라거스',type:'dinner',tag:'KETO',kcal:520,time:'25분',category:'keto',img:'https://images.unsplash.com/photo-1558030006-450675393462?w=400&q=80',ingredients:['채끝 스테이크 180g','아스파라거스 한단','마늘 버터','레몬','올리브오일','소금','후추'],steps:['스테이크를 실온에 두었다가 시즈닝합니다.','팬을 달구고 스테이크를 굽습니다.','아스파라거스를 올리브오일에 볶습니다.','마늘 버터를 녹여 스테이크에 끼얹습니다.','레스팅 후 서빙합니다.'],video:'https://www.youtube.com/results?search_query=스테이크+아스파라거스'},
+  {id:9,name:'참치 라이스볼',type:'lunch',tag:null,kcal:440,time:'10분',category:'lunch',img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=80',ingredients:['현미밥 1공기','참치캔 1개','오이','당근','연두부','간장','참기름','김'],steps:['현미밥을 그릇에 담습니다.','참치에 참기름과 간장을 넣어 버무립니다.','채소를 작게 자릅니다.','밥 위에 참치와 채소를 올립니다.','김을 잘게 찢어 올리고 간장을 뿌립니다.'],video:'https://www.youtube.com/results?search_query=참치+라이스볼'},
+  {id:10,name:'로스티드 베지',type:'dinner',tag:'VEGAN',kcal:310,time:'35분',category:'vegan',img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&q=80',ingredients:['브로콜리','당근','파프리카','애호박','올리브오일','마늘 파우더','소금','후추','허브'],steps:['채소를 먹기 좋게 자릅니다.','올리브오일과 시즈닝으로 버무립니다.','200도 오븐에서 25분간 굽습니다.','중간에 한번 뒤집어 줍니다.','허브로 마무리합니다.'],video:'https://www.youtube.com/results?search_query=로스티드+채소+레시피'},
+];
+
+let savedRecipes = JSON.parse(localStorage.getItem('dm_saved')||'[]');
+
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let ringX=window.innerWidth/2,ringY=window.innerHeight/2,mouseX=ringX,mouseY=ringY;
+document.addEventListener('mousemove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';mouseX=e.clientX;mouseY=e.clientY});
+function animateRing(){ringX+=(mouseX-ringX)*0.18;ringY+=(mouseY-ringY)*0.18;cursorRing.style.left=ringX+'px';cursorRing.style.top=ringY+'px';requestAnimationFrame(animateRing)}
+animateRing();
+function bindCursor(){
+  document.querySelectorAll('button,a,.recipe-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cursor.classList.add('hover');cursorRing.classList.add('hover')});
+    el.addEventListener('mouseleave',()=>{cursor.classList.remove('hover');cursorRing.classList.remove('hover')});
+  });
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.1});
+  document.querySelectorAll('.recipe-card:not(.reveal)').forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=((i%6)*0.06)+'s';io.observe(el)});
+}
+
+// 배경을 레시피 사진들로 가득 채우는 패턴
+function renderBgFill(){
+  const imgs=RECIPES.map(r=>r.img);
+  const cells=[];
+  for(let i=0;i<40;i++){cells.push(`<div style="background-image:url('${imgs[i%imgs.length]}')"></div>`)}
+  document.getElementById('recipes-bg-fill').innerHTML=cells.join('');
+}
+
+// ===== RECIPES =====
+function renderRecipes(filter='all'){
+  let top,bottom;
+  if(filter==='all'){
+    const topTagged=RECIPES.filter(r=>r.tag==='TOP');
+    const rest=RECIPES.filter(r=>r.tag!=='TOP');
+    top=topTagged.concat(rest).slice(0,6);
+    bottom=RECIPES.filter(r=>!top.includes(r));
+  }else{
+    const match=RECIPES.filter(r=>r.category===filter||(filter==='vegan'&&r.tag==='VEGAN')||(filter==='keto'&&r.tag==='KETO'));
+    top=match.slice(0,6);bottom=match.slice(6);
+  }
+  document.getElementById('recipe-row-top').innerHTML=top.map(r=>recipeCardHTML(r)).join('');
+  document.getElementById('recipe-row-bottom').innerHTML=bottom.length?bottom.map(r=>recipeCardHTML(r)).join(''):RECIPES.map(r=>recipeCardHTML(r)).join('');
+  const all=filter==='all'?RECIPES:RECIPES.filter(r=>r.category===filter||(filter==='vegan'&&r.tag==='VEGAN')||(filter==='keto'&&r.tag==='KETO'));
+  document.getElementById('all-recipes-grid').innerHTML=all.map(r=>recipeCardHTML(r)).join('');
+  bindCursor();
+}
+function recipeCardHTML(r){
+  const isSaved=savedRecipes.includes(r.id);
+  return `<div class="recipe-card" data-id="${r.id}" onclick="openRecipe(${r.id})">
+    <div class="recipe-img">
+      <img src="${r.img}" alt="${r.name}" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/dietmate${r.id}/400/300'">
+      <div class="recipe-overlay"><span>레시피 보기</span></div>
+      ${r.tag?`<span class="recipe-badge badge-${r.tag.toLowerCase()}">${r.tag}</span>`:''}
+      ${r.enLabel?`<div class="recipe-bg-label">${r.enLabel}</div>`:''}
+    </div>
+    <button class="save-icon ${isSaved?'saved':''}" onclick="toggleSave(event,${r.id})">${isSaved?'♥':'♡'}</button>
+    <div class="recipe-info">
+      <div class="recipe-name">${r.name}</div>
+      <div class="recipe-meta">${r.type.toUpperCase()} · ${r.time} · ${r.kcal}KCAL</div>
+    </div>
+  </div>`;
+}
+function filterRecipes(f,btn){document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderRecipes(f)}
+function toggleSave(e,id){e.stopPropagation();const idx=savedRecipes.indexOf(id);if(idx>-1)savedRecipes.splice(idx,1);else savedRecipes.push(id);localStorage.setItem('dm_saved',JSON.stringify(savedRecipes));document.getElementById('saved-count').textContent=savedRecipes.length;e.currentTarget.classList.add('pop');renderRecipes();renderSavedPanel()}
+function openRecipe(id){const r=RECIPES.find(x=>x.id===id);if(!r)return;document.getElementById('modal-img').src=r.img;document.getElementById('modal-title').textContent=r.name;document.getElementById('modal-meta').textContent=r.type.toUpperCase()+' · '+r.time+' · '+r.kcal+'KCAL';document.getElementById('modal-ingredients').innerHTML=r.ingredients.map(i=>`<li>${i}</li>`).join('');document.getElementById('modal-steps').innerHTML=r.steps.map(s=>`<li>${s}</li>`).join('');document.getElementById('modal-video').href=r.video;document.getElementById('recipe-modal').classList.add('open');document.body.classList.add('no-scroll')}
+function closeRecipeModal(){document.getElementById('recipe-modal').classList.remove('open');document.body.classList.remove('no-scroll')}
+document.getElementById('recipe-modal').addEventListener('click',function(e){if(e.target===this)closeRecipeModal()})
+function toggleSavedPanel(){document.getElementById('saved-panel').classList.toggle('open');renderSavedPanel()}
+function renderSavedPanel(){const list=document.getElementById('saved-list');if(!savedRecipes.length){list.innerHTML='<div class="empty-saved">저장된 레시피가 없습니다<br>♡ 버튼을 눌러 저장하세요</div>';return}list.innerHTML=savedRecipes.map(id=>{const r=RECIPES.find(x=>x.id===id);return r?`<div class="saved-item" onclick="openRecipe(${id})"><img src="${r.img}" alt="${r.name}"><div class="saved-item-info"><div class="si-name">${r.name}</div><div class="si-meta">${r.type.toUpperCase()} · ${r.kcal}KCAL</div></div></div>`:''}).join('')}
+document.getElementById('saved-count').textContent=savedRecipes.length;
+
+renderBgFill();
+renderRecipes();
+</script>
+
+
+</body></html>

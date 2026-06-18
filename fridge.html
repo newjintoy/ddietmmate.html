@@ -1,0 +1,363 @@
+<html lang="ko"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIETMATE | FRIDGE AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&amp;family=Inter:wght@300;400;500;600;700;900&amp;display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --yellow:#FFCB00;
+  --dark:#111;
+  --red:#E8001A;
+  --white:#fff;
+  --gray:#f5f5f5;
+  --font-display:'Bebas Neue',sans-serif;
+  --font-body:'Inter',sans-serif;
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{font-family:var(--font-body);background:#fff;color:var(--dark);overflow-x:hidden}
+body.no-scroll{overflow:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:60px;background:var(--yellow);border-bottom:1px solid rgba(0,0,0,0.08)}
+.nav-logo{font-family:var(--font-display);font-size:28px;letter-spacing:2px;cursor:pointer;text-decoration:none;color:var(--dark)}
+.nav-logo span{color:var(--red)}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{text-decoration:none;color:var(--dark);font-size:13px;font-weight:500;letter-spacing:1px;text-transform:uppercase;padding:4px 0;border-bottom:2px solid transparent;transition:all .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--red);border-bottom-color:var(--red)}
+
+/* SECTIONS */
+section{min-height:100vh;padding-top:60px}
+
+/* ===== FRIDGE AI ===== */
+#fridge{background:#fff;padding:80px 40px 60px;position:relative;overflow:hidden}
+.fridge-bg-fill{position:absolute;inset:0;z-index:0;display:grid;grid-template-columns:repeat(10,1fr);gap:0;opacity:.06;filter:grayscale(1);pointer-events:none;transform:rotate(-3deg) scale(1.15)}
+.fridge-bg-fill div{aspect-ratio:1;background-size:cover;background-position:center}
+.fridge-header,.selected-ingredients,.fridge-generate-btn,.ingredients-grid{position:relative;z-index:1}
+.section-eyebrow{font-size:11px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--red);margin-bottom:12px}
+.section-title{font-family:var(--font-display);font-size:clamp(48px,7vw,96px);line-height:0.9;color:var(--dark);margin-bottom:32px}
+.fridge-header{max-width:1200px;margin:0 auto 32px}
+.fridge-search-bar{display:flex;gap:0;max-width:500px;margin-top:20px}
+.fridge-search-bar input{flex:1;padding:12px 20px;border:2px solid var(--dark);font-size:14px;font-family:var(--font-body);outline:none}
+.fridge-search-bar input:focus{border-color:var(--red)}
+.fridge-search-btn{padding:12px 20px;background:var(--dark);color:var(--yellow);border:none;font-weight:700;font-size:13px;cursor:pointer;transition:background .2s}
+.fridge-search-btn:hover{background:var(--red)}
+.fridge-hashtags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hashtag-btn{padding:7px 16px;border:1.5px solid var(--dark);background:transparent;font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:all .2s;border-radius:20px}
+.hashtag-btn:hover{background:#f0f0f0}
+.hashtag-btn.active{background:var(--dark);color:var(--yellow);border-color:var(--dark)}
+
+.selected-ingredients{max-width:1200px;margin:0 auto 20px;min-height:44px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ingredient-tag{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--yellow);font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.ingredient-tag .remove-tag{cursor:pointer;font-size:14px;font-weight:700;color:var(--dark);background:none;border:none;padding:0;line-height:1}
+.ingredient-tag .remove-tag:hover{color:var(--red)}
+
+.fridge-generate-btn{padding:14px 40px;background:var(--red);color:#fff;border:none;font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .2s;text-transform:uppercase;max-width:1200px;display:block;margin:0 auto 32px;width:100%}
+.fridge-generate-btn:hover{background:#c0001a}
+.fridge-generate-btn:disabled{background:#aaa;cursor:not-allowed}
+
+.ingredients-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}
+.ingredient-card{position:relative;cursor:pointer;overflow:hidden;aspect-ratio:1;border:2px solid transparent;transition:all .2s}
+.ingredient-card.selected{border-color:var(--red)}
+.ingredient-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.22,1,.36,1),filter .4s;background:#eee}
+.ingredient-card:hover img,.ingredient-card.selected img{transform:scale(1.14) rotate(2deg);filter:brightness(1.1) saturate(1.25)}
+.ingredient-card::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,0.55) 45%,transparent 60%);transform:translateX(-120%);transition:transform .6s ease;pointer-events:none;z-index:2}
+.ingredient-card:hover::after{transform:translateX(120%)}
+.ingredient-card-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.65);display:flex;align-items:flex-end;padding:8px;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+.ingredient-card:hover .ingredient-card-overlay,.ingredient-card.selected .ingredient-card-overlay{opacity:1;transform:translateY(0)}
+.ingredient-card-name{color:#fff;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.ingredient-card.selected::after{content:'✓';position:absolute;top:6px;right:6px;width:20px;height:20px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:50%}
+
+/* AI Recipe Result Modal */
+.ai-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:2000;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:60px 20px}
+.ai-modal-overlay.open{display:flex}
+.ai-modal-box{background:#fff;max-width:1000px;width:100%;margin:auto;position:relative;padding:40px;animation:modalIn .35s cubic-bezier(.22,1,.36,1)}
+.ai-modal-close{position:absolute;top:16px;right:16px;width:36px;height:36px;background:rgba(0,0,0,0.85);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s}
+.ai-modal-close:hover{transform:rotate(90deg);background:var(--red)}
+.ai-recipe-box-title{font-family:var(--font-display);font-size:32px;margin-bottom:16px}
+.ai-recipe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.ai-recipe-card{background:var(--dark);color:#fff;padding:28px;position:relative;overflow:hidden}
+.ai-recipe-card::before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent,rgba(255,203,0,0.06),transparent);background-size:200% 100%;animation:shimmer 5s linear infinite;pointer-events:none}
+.ai-recipe-card-match{display:inline-block;background:var(--yellow);color:var(--dark);font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 10px;margin-bottom:10px}
+.ai-recipe-title{font-family:var(--font-display);font-size:36px;color:var(--yellow);margin-bottom:4px;position:relative;z-index:1}
+.ai-recipe-meta{font-size:12px;color:rgba(255,255,255,0.5);letter-spacing:1px;margin-bottom:16px;position:relative;z-index:1}
+.ai-recipe-content{font-size:14px;line-height:1.8;color:rgba(255,255,255,0.85);white-space:pre-wrap;position:relative;z-index:1}
+.ai-recipe-video{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:10px 18px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;font-size:12px;letter-spacing:1px;transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease;position:relative;z-index:1}
+.ai-recipe-video:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(232,0,26,0.3)}
+.ai-loading{color:var(--dark);font-size:13px;letter-spacing:2px;text-transform:uppercase;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.ai-no-match{font-size:13px;color:#888;padding:24px;text-align:center;background:#f5f5f5}
+
+/* Custom cursor */
+.cursor{width:20px;height:20px;border:2px solid var(--red);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transition:transform .15s,background .2s;transform:translate(-50%,-50%)}
+.cursor.hover{background:var(--red);transform:translate(-50%,-50%) scale(1.5)}
+.cursor-ring{width:38px;height:38px;border:1px solid rgba(232,0,26,0.35);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,opacity .3s,border-color .3s}
+.cursor-ring.hover{width:56px;height:56px;border-color:var(--red);opacity:.9}
+
+/* ===== HIP ENHANCEMENTS ===== */
+body{animation:pageIn .5s ease both;cursor:none}
+a,button,input{cursor:none}
+@keyframes pageIn{from{opacity:0}to{opacity:1}}
+.nav-logo{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.nav-logo:hover{transform:scale(1.08) rotate(-3deg)}
+.nav-links a{position:relative}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:-1px;width:100%;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1)}
+.ingredient-card{transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease}
+.ingredient-card:hover{transform:scale(1.06) rotate(-1deg);box-shadow:0 10px 24px rgba(0,0,0,0.18);z-index:2}
+@keyframes selectPulse{0%{box-shadow:0 0 0 0 rgba(232,0,26,0.5)}100%{box-shadow:0 0 0 8px rgba(232,0,26,0)}}
+.ingredient-card.selected{animation:selectPulse .5s ease}
+.ingredient-tag{animation:tagIn .3s cubic-bezier(.34,1.56,.64,1)}
+@keyframes tagIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.ingredient-tag .remove-tag{transition:transform .2s}
+.ingredient-tag .remove-tag:hover{transform:rotate(90deg) scale(1.2)}
+.fridge-generate-btn{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease}
+.fridge-generate-btn:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(232,0,26,0.3)}
+.fridge-search-btn{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.fridge-search-btn:hover{transform:translateY(-2px)}
+.fridge-search-bar input:focus{box-shadow:0 0 0 3px rgba(0,0,0,0.06)}
+@keyframes modalIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+@media(max-width:768px){
+  nav{padding:0 16px}
+  .nav-links{gap:16px}
+  .nav-links a{font-size:11px}
+  #fridge{padding:80px 20px 40px}
+}
+</style>
+</head>
+<body class="">
+
+<div class="cursor" id="cursor" style="left: 1076px; top: 340px;"></div>
+<div class="cursor-ring" id="cursor-ring" style="left: 664px; top: 151px;"></div>
+
+<!-- NAVIGATION -->
+<nav>
+  <a class="nav-logo" href="index.html">DIET<span>MATE</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">HOME</a></li>
+    <li><a href="bmi.html">BMI</a></li>
+    <li><a href="recipes.html">RECIPES</a></li>
+    <li><a href="fridge.html" class="active">FRIDGE AI</a></li>
+    <li><a href="calendar.html">CALENDAR</a></li>
+    <li><a href="community.html">COMMUNITY</a></li>
+  </ul>
+</nav>
+
+<!-- ====== FRIDGE AI ====== -->
+<section id="fridge">
+  <div class="fridge-header">
+    <p class="section-eyebrow">FRIDGE AI</p>
+    <h2 class="section-title" style="font-size:clamp(40px,5vw,72px);margin-bottom:16px">냉장고 속<br>AI 레시피</h2>
+    <div class="fridge-search-bar">
+      <input type="text" id="ingredient-search" placeholder="재료 검색..." oninput="searchIngredients(this.value)">
+      <button class="fridge-search-btn">검색</button>
+    </div>
+    <div class="fridge-hashtags" id="fridge-hashtags"><button class="hashtag-btn active" onclick="filterByHashtag('전체')">#전체</button><button class="hashtag-btn " onclick="filterByHashtag('단백질')">#단백질</button><button class="hashtag-btn " onclick="filterByHashtag('채소')">#채소</button><button class="hashtag-btn " onclick="filterByHashtag('과일')">#과일</button><button class="hashtag-btn " onclick="filterByHashtag('유제품')">#유제품</button><button class="hashtag-btn " onclick="filterByHashtag('곡물')">#곡물</button><button class="hashtag-btn " onclick="filterByHashtag('기타')">#기타</button></div>
+  </div>
+
+  <div class="selected-ingredients" id="selected-ingredients"><span class="ingredient-tag">두부<button class="remove-tag" onclick="toggleIngredient('두부')">✕</button></span><span class="ingredient-tag">연어<button class="remove-tag" onclick="toggleIngredient('연어')">✕</button></span></div>
+
+  <button class="fridge-generate-btn" id="fridge-gen-btn" onclick="generateFridgeRecipe()">
+    AI 레시피 생성하기 →
+  </button>
+
+  <div class="fridge-bg-fill" id="fridge-bg-fill"><div style="background-image:url('https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1561136594-7f68413baa99?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1516684732162-798a0062be99?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1587393855524-087f83d95bc9?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1488477181946-6428a0291777?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1508747703725-719777637510?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1547592180-85f173990554?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1499125562588-29fb8a56b5d5?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1558030006-450675393462?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1432139509613-5c4255815697?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1447175008436-054170c2e979?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1518977956812-cd3dbadaaf31?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1615485925600-97237c5e9e1d?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1582476376065-0aab9c13e8ec?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1601493700631-2851f0a3eb4e?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1515863149848-223cbed59017?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1563636619-e9143da7973b?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1504545102780-26774c1bb073?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1509440159596-0249088772ff?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1612257999691-a85ba277e9b7?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1599599810694-b5b37304c041?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1622206151226-18ca2c9d680b?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1566842600175-97dca489844f?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1659261200833-ec8761558af7?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1583631816595-7b27a50d58af?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1617196034183-421b4040ed20?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1551880237-244026c50450?w=200&amp;q=80')"></div><div style="background-image:url('https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=200&amp;q=80')"></div></div>
+  <div class="ingredients-grid" id="ingredients-grid"><div class="ingredient-card " onclick="toggleIngredient('닭가슴살')"><img src="https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=200&amp;q=80" alt="닭가슴살" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge0/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">닭가슴살</div></div></div><div class="ingredient-card " onclick="toggleIngredient('달걀')"><img src="https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=200&amp;q=80" alt="달걀" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge1/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">달걀</div></div></div><div class="ingredient-card " onclick="toggleIngredient('브로콜리')"><img src="https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=200&amp;q=80" alt="브로콜리" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge2/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">브로콜리</div></div></div><div class="ingredient-card selected" onclick="toggleIngredient('연어')"><img src="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=200&amp;q=80" alt="연어" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge3/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">연어</div></div></div><div class="ingredient-card selected" onclick="toggleIngredient('두부')"><img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&amp;q=80" alt="두부" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge4/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">두부</div></div></div><div class="ingredient-card " onclick="toggleIngredient('아보카도')"><img src="https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=200&amp;q=80" alt="아보카도" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge5/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">아보카도</div></div></div><div class="ingredient-card " onclick="toggleIngredient('토마토')"><img src="https://images.unsplash.com/photo-1561136594-7f68413baa99?w=200&amp;q=80" alt="토마토" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge6/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">토마토</div></div></div><div class="ingredient-card " onclick="toggleIngredient('시금치')"><img src="https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=200&amp;q=80" alt="시금치" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge7/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">시금치</div></div></div><div class="ingredient-card " onclick="toggleIngredient('현미')"><img src="https://images.unsplash.com/photo-1516684732162-798a0062be99?w=200&amp;q=80" alt="현미" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge8/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">현미</div></div></div><div class="ingredient-card " onclick="toggleIngredient('고구마')"><img src="https://images.unsplash.com/photo-1587393855524-087f83d95bc9?w=200&amp;q=80" alt="고구마" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge9/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">고구마</div></div></div><div class="ingredient-card " onclick="toggleIngredient('귀리')"><img src="https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?w=200&amp;q=80" alt="귀리" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge10/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">귀리</div></div></div><div class="ingredient-card " onclick="toggleIngredient('바나나')"><img src="https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=200&amp;q=80" alt="바나나" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge11/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">바나나</div></div></div><div class="ingredient-card " onclick="toggleIngredient('사과')"><img src="https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=200&amp;q=80" alt="사과" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge12/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">사과</div></div></div><div class="ingredient-card " onclick="toggleIngredient('블루베리')"><img src="https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=200&amp;q=80" alt="블루베리" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge13/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">블루베리</div></div></div><div class="ingredient-card " onclick="toggleIngredient('그릭 요거트')"><img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=200&amp;q=80" alt="그릭 요거트" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge14/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">그릭 요거트</div></div></div><div class="ingredient-card " onclick="toggleIngredient('아몬드')"><img src="https://images.unsplash.com/photo-1508747703725-719777637510?w=200&amp;q=80" alt="아몬드" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge15/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">아몬드</div></div></div><div class="ingredient-card " onclick="toggleIngredient('참치캔')"><img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=200&amp;q=80" alt="참치캔" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge16/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">참치캔</div></div></div><div class="ingredient-card " onclick="toggleIngredient('고등어')"><img src="https://images.unsplash.com/photo-1499125562588-29fb8a56b5d5?w=200&amp;q=80" alt="고등어" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge17/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">고등어</div></div></div><div class="ingredient-card " onclick="toggleIngredient('소고기')"><img src="https://images.unsplash.com/photo-1558030006-450675393462?w=200&amp;q=80" alt="소고기" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge18/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">소고기</div></div></div><div class="ingredient-card " onclick="toggleIngredient('돼지고기')"><img src="https://images.unsplash.com/photo-1432139509613-5c4255815697?w=200&amp;q=80" alt="돼지고기" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge19/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">돼지고기</div></div></div><div class="ingredient-card " onclick="toggleIngredient('콩나물')"><img src="https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=200&amp;q=80" alt="콩나물" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge20/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">콩나물</div></div></div><div class="ingredient-card " onclick="toggleIngredient('파프리카')"><img src="https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=200&amp;q=80" alt="파프리카" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge21/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">파프리카</div></div></div><div class="ingredient-card " onclick="toggleIngredient('당근')"><img src="https://images.unsplash.com/photo-1447175008436-054170c2e979?w=200&amp;q=80" alt="당근" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge22/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">당근</div></div></div><div class="ingredient-card " onclick="toggleIngredient('오이')"><img src="https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?w=200&amp;q=80" alt="오이" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge23/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">오이</div></div></div><div class="ingredient-card " onclick="toggleIngredient('양파')"><img src="https://images.unsplash.com/photo-1518977956812-cd3dbadaaf31?w=200&amp;q=80" alt="양파" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge24/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">양파</div></div></div><div class="ingredient-card " onclick="toggleIngredient('마늘')"><img src="https://picsum.photos/seed/fridge25/200/200" alt="마늘" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge25/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">마늘</div></div></div><div class="ingredient-card " onclick="toggleIngredient('생강')"><img src="https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=200&amp;q=80" alt="생강" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge26/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">생강</div></div></div><div class="ingredient-card " onclick="toggleIngredient('레몬')"><img src="https://picsum.photos/seed/fridge27/200/200" alt="레몬" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge27/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">레몬</div></div></div><div class="ingredient-card " onclick="toggleIngredient('퀴노아')"><img src="https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?w=200&amp;q=80" alt="퀴노아" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge28/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">퀴노아</div></div></div><div class="ingredient-card " onclick="toggleIngredient('아스파라거스')"><img src="https://picsum.photos/seed/fridge29/200/200" alt="아스파라거스" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge29/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">아스파라거스</div></div></div><div class="ingredient-card " onclick="toggleIngredient('케일')"><img src="https://images.unsplash.com/photo-1515863149848-223cbed59017?w=200&amp;q=80" alt="케일" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge30/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">케일</div></div></div><div class="ingredient-card " onclick="toggleIngredient('우유')"><img src="https://images.unsplash.com/photo-1563636619-e9143da7973b?w=200&amp;q=80" alt="우유" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge31/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">우유</div></div></div><div class="ingredient-card " onclick="toggleIngredient('치즈')"><img src="https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=200&amp;q=80" alt="치즈" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge32/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">치즈</div></div></div><div class="ingredient-card " onclick="toggleIngredient('버섯')"><img src="https://images.unsplash.com/photo-1504545102780-26774c1bb073?w=200&amp;q=80" alt="버섯" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge33/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">버섯</div></div></div><div class="ingredient-card " onclick="toggleIngredient('호박')"><img src="https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=200&amp;q=80" alt="호박" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge34/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">호박</div></div></div><div class="ingredient-card " onclick="toggleIngredient('감자')"><img src="https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=200&amp;q=80" alt="감자" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge35/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">감자</div></div></div><div class="ingredient-card " onclick="toggleIngredient('통밀빵')"><img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=200&amp;q=80" alt="통밀빵" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge36/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">통밀빵</div></div></div><div class="ingredient-card " onclick="toggleIngredient('올리브오일')"><img src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=200&amp;q=80" alt="올리브오일" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge37/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">올리브오일</div></div></div><div class="ingredient-card " onclick="toggleIngredient('병아리콩')"><img src="https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=200&amp;q=80" alt="병아리콩" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge38/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">병아리콩</div></div></div><div class="ingredient-card " onclick="toggleIngredient('렌틸콩')"><img src="https://picsum.photos/seed/fridge39/200/200" alt="렌틸콩" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge39/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">렌틸콩</div></div></div><div class="ingredient-card " onclick="toggleIngredient('견과류 믹스')"><img src="https://images.unsplash.com/photo-1599599810694-b5b37304c041?w=200&amp;q=80" alt="견과류 믹스" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge40/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">견과류 믹스</div></div></div><div class="ingredient-card " onclick="toggleIngredient('방울토마토')"><img src="https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=200&amp;q=80" alt="방울토마토" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge41/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">방울토마토</div></div></div><div class="ingredient-card " onclick="toggleIngredient('상추')"><img src="https://picsum.photos/seed/fridge42/200/200" alt="상추" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge42/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">상추</div></div></div><div class="ingredient-card " onclick="toggleIngredient('애호박')"><img src="https://images.unsplash.com/photo-1566842600175-97dca489844f?w=200&amp;q=80" alt="애호박" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge43/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">애호박</div></div></div><div class="ingredient-card " onclick="toggleIngredient('가지')"><img src="https://images.unsplash.com/photo-1659261200833-ec8761558af7?w=200&amp;q=80" alt="가지" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge44/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">가지</div></div></div><div class="ingredient-card " onclick="toggleIngredient('김치')"><img src="https://picsum.photos/seed/fridge45/200/200" alt="김치" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge45/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">김치</div></div></div><div class="ingredient-card " onclick="toggleIngredient('된장')"><img src="https://picsum.photos/seed/fridge46/200/200" alt="된장" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge46/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">된장</div></div></div><div class="ingredient-card " onclick="toggleIngredient('미소')"><img src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=200&amp;q=80" alt="미소" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge47/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">미소</div></div></div><div class="ingredient-card " onclick="toggleIngredient('두유')"><img src="https://picsum.photos/seed/fridge48/200/200" alt="두유" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge48/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">두유</div></div></div><div class="ingredient-card " onclick="toggleIngredient('딸기')"><img src="https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=200&amp;q=80" alt="딸기" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge49/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">딸기</div></div></div></div>
+
+
+</section>
+
+<!-- AI Recipe Result Modal -->
+<div class="ai-modal-overlay" id="ai-modal">
+  <div class="ai-modal-box">
+    <button class="ai-modal-close" onclick="closeAiModal()">✕</button>
+    <div class="ai-recipe-box-title">추천 레시피</div>
+    <div class="ai-recipe-grid" id="ai-recipe-grid">
+      <div class="ai-recipe-card">
+        <div class="ai-recipe-card-match">재료 1/5 일치</div>
+        <div class="ai-recipe-title">연어 스테이크 아스파라거스</div>
+        <div class="ai-recipe-meta">480 KCAL · 20분</div>
+        <div class="ai-recipe-content">오메가3가 풍부한 연어를 마늘 올리브오일에 구워 아스파라거스와 함께 즐기는 든든한 한 끼입니다.
+
+사용 재료: 연어, 아스파라거스, 마늘, 올리브오일, 레몬</div>
+        <a class="ai-recipe-video" href="https://www.youtube.com/results?search_query=연어+스테이크+아스파라거스+레시피" target="_blank">▶ 레시피 영상 보러가기</a>
+      </div>
+    
+      <div class="ai-recipe-card">
+        <div class="ai-recipe-card-match">재료 1/5 일치</div>
+        <div class="ai-recipe-title">두부 김치찌개</div>
+        <div class="ai-recipe-meta">320 KCAL · 25분</div>
+        <div class="ai-recipe-content">칼칼한 김치와 부드러운 두부가 어우러진 한국식 다이어트 찌개. 단백질과 채소를 동시에 채울 수 있어요.
+
+사용 재료: 두부, 김치, 양파, 마늘, 돼지고기</div>
+        <a class="ai-recipe-video" href="https://www.youtube.com/results?search_query=두부+김치찌개+레시피" target="_blank">▶ 레시피 영상 보러가기</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const INGREDIENTS = [
+  {name:'닭가슴살',emoji:'🍗',cat:'단백질',img:'https://images.unsplash.com/photo-1604503468506-a8da13d82791?w=200&q=80'},
+  {name:'달걀',emoji:'🥚',cat:'단백질',img:'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=200&q=80'},
+  {name:'브로콜리',emoji:'🥦',cat:'채소',img:'https://images.unsplash.com/photo-1459411621453-7b03977f4bfc?w=200&q=80'},
+  {name:'연어',emoji:'🐟',cat:'단백질',img:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=200&q=80'},
+  {name:'두부',emoji:'🫘',cat:'단백질',img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80'},
+  {name:'아보카도',emoji:'🥑',cat:'과일',img:'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=200&q=80'},
+  {name:'토마토',emoji:'🍅',cat:'채소',img:'https://images.unsplash.com/photo-1561136594-7f68413baa99?w=200&q=80'},
+  {name:'시금치',emoji:'🥬',cat:'채소',img:'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=200&q=80'},
+  {name:'현미',emoji:'🍚',cat:'곡물',img:'https://images.unsplash.com/photo-1516684732162-798a0062be99?w=200&q=80'},
+  {name:'고구마',emoji:'🍠',cat:'곡물',img:'https://images.unsplash.com/photo-1587393855524-087f83d95bc9?w=200&q=80'},
+  {name:'귀리',emoji:'🌾',cat:'곡물',img:'https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?w=200&q=80'},
+  {name:'바나나',emoji:'🍌',cat:'과일',img:'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=200&q=80'},
+  {name:'사과',emoji:'🍎',cat:'과일',img:'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=200&q=80'},
+  {name:'블루베리',emoji:'🫐',cat:'과일',img:'https://images.unsplash.com/photo-1498557850523-fd3d118b962e?w=200&q=80'},
+  {name:'그릭 요거트',emoji:'🫙',cat:'유제품',img:'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=200&q=80'},
+  {name:'아몬드',emoji:'🌰',cat:'기타',img:'https://images.unsplash.com/photo-1508747703725-719777637510?w=200&q=80'},
+  {name:'참치캔',emoji:'🐟',cat:'단백질',img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=200&q=80'},
+  {name:'고등어',emoji:'🐠',cat:'단백질',img:'https://images.unsplash.com/photo-1499125562588-29fb8a56b5d5?w=200&q=80'},
+  {name:'소고기',emoji:'🥩',cat:'단백질',img:'https://images.unsplash.com/photo-1558030006-450675393462?w=200&q=80'},
+  {name:'돼지고기',emoji:'🐷',cat:'단백질',img:'https://images.unsplash.com/photo-1432139509613-5c4255815697?w=200&q=80'},
+  {name:'콩나물',emoji:'🫛',cat:'채소',img:'https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=200&q=80'},
+  {name:'파프리카',emoji:'🫑',cat:'채소',img:'https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=200&q=80'},
+  {name:'당근',emoji:'🥕',cat:'채소',img:'https://images.unsplash.com/photo-1447175008436-054170c2e979?w=200&q=80'},
+  {name:'오이',emoji:'🥒',cat:'채소',img:'https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?w=200&q=80'},
+  {name:'양파',emoji:'🧅',cat:'채소',img:'https://images.unsplash.com/photo-1518977956812-cd3dbadaaf31?w=200&q=80'},
+  {name:'마늘',emoji:'🧄',cat:'채소',img:'https://images.unsplash.com/photo-1615485925600-97237c5e9e1d?w=200&q=80'},
+  {name:'생강',emoji:'🌿',cat:'채소',img:'https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=200&q=80'},
+  {name:'레몬',emoji:'🍋',cat:'과일',img:'https://images.unsplash.com/photo-1582476376065-0aab9c13e8ec?w=200&q=80'},
+  {name:'퀴노아',emoji:'🌾',cat:'곡물',img:'https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?w=200&q=80'},
+  {name:'아스파라거스',emoji:'🥦',cat:'채소',img:'https://images.unsplash.com/photo-1601493700631-2851f0a3eb4e?w=200&q=80'},
+  {name:'케일',emoji:'🥬',cat:'채소',img:'https://images.unsplash.com/photo-1515863149848-223cbed59017?w=200&q=80'},
+  {name:'우유',emoji:'🥛',cat:'유제품',img:'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=200&q=80'},
+  {name:'치즈',emoji:'🧀',cat:'유제품',img:'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=200&q=80'},
+  {name:'버섯',emoji:'🍄',cat:'채소',img:'https://images.unsplash.com/photo-1504545102780-26774c1bb073?w=200&q=80'},
+  {name:'호박',emoji:'🎃',cat:'채소',img:'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=200&q=80'},
+  {name:'감자',emoji:'🥔',cat:'채소',img:'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=200&q=80'},
+  {name:'통밀빵',emoji:'🍞',cat:'곡물',img:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=200&q=80'},
+  {name:'올리브오일',emoji:'🫒',cat:'기타',img:'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=200&q=80'},
+  {name:'병아리콩',emoji:'🫘',cat:'단백질',img:'https://images.unsplash.com/photo-1515543904379-3d757afe72e4?w=200&q=80'},
+  {name:'렌틸콩',emoji:'🫘',cat:'단백질',img:'https://images.unsplash.com/photo-1612257999691-a85ba277e9b7?w=200&q=80'},
+  {name:'견과류 믹스',emoji:'🥜',cat:'기타',img:'https://images.unsplash.com/photo-1599599810694-b5b37304c041?w=200&q=80'},
+  {name:'방울토마토',emoji:'🍅',cat:'채소',img:'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=200&q=80'},
+  {name:'상추',emoji:'🥬',cat:'채소',img:'https://images.unsplash.com/photo-1622206151226-18ca2c9d680b?w=200&q=80'},
+  {name:'애호박',emoji:'🥒',cat:'채소',img:'https://images.unsplash.com/photo-1566842600175-97dca489844f?w=200&q=80'},
+  {name:'가지',emoji:'🍆',cat:'채소',img:'https://images.unsplash.com/photo-1659261200833-ec8761558af7?w=200&q=80'},
+  {name:'김치',emoji:'🌶️',cat:'채소',img:'https://images.unsplash.com/photo-1583631816595-7b27a50d58af?w=200&q=80'},
+  {name:'된장',emoji:'🫙',cat:'기타',img:'https://images.unsplash.com/photo-1617196034183-421b4040ed20?w=200&q=80'},
+  {name:'미소',emoji:'🫙',cat:'기타',img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=200&q=80'},
+  {name:'두유',emoji:'🥛',cat:'유제품',img:'https://images.unsplash.com/photo-1551880237-244026c50450?w=200&q=80'},
+  {name:'딸기',emoji:'🍓',cat:'과일',img:'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=200&q=80'},
+];
+
+const HASHTAGS = ['전체','단백질','채소','과일','유제품','곡물','기타'];
+let activeHashtag = '전체';
+
+const RECIPE_DB = [
+  {name:'닭가슴살 시금치 샐러드',kcal:350,time:'15분',ingredients:['닭가슴살','시금치','방울토마토','올리브오일','레몬'],desc:'담백한 닭가슴살과 신선한 시금치, 방울토마토를 레몬 올리브오일 드레싱으로 마무리한 고단백 저칼로리 샐러드입니다. 운동 후 식사로 좋아요.',video:'https://www.youtube.com/results?search_query=닭가슴살+시금치+샐러드+레시피'},
+  {name:'연어 스테이크 아스파라거스',kcal:480,time:'20분',ingredients:['연어','아스파라거스','마늘','올리브오일','레몬'],desc:'오메가3가 풍부한 연어를 마늘 올리브오일에 구워 아스파라거스와 함께 즐기는 든든한 한 끼입니다.',video:'https://www.youtube.com/results?search_query=연어+스테이크+아스파라거스+레시피'},
+  {name:'두부 김치찌개',kcal:320,time:'25분',ingredients:['두부','김치','양파','마늘','돼지고기'],desc:'칼칼한 김치와 부드러운 두부가 어우러진 한국식 다이어트 찌개. 단백질과 채소를 동시에 채울 수 있어요.',video:'https://www.youtube.com/results?search_query=두부+김치찌개+레시피'},
+  {name:'그릭요거트 블루베리 오트볼',kcal:310,time:'10분',ingredients:['그릭 요거트','블루베리','바나나','아몬드','귀리'],desc:'그릭요거트의 단백질과 블루베리의 항산화 성분이 만난 아침 식사용 오버나잇 오트볼입니다.',video:'https://www.youtube.com/results?search_query=그릭요거트+오트볼+레시피'},
+  {name:'아보카도 토스트',kcal:380,time:'10분',ingredients:['아보카도','통밀빵','달걀','레몬'],desc:'으깬 아보카도와 반숙 달걀을 통밀빵에 올린 건강한 브런치 메뉴입니다.',video:'https://www.youtube.com/results?search_query=아보카도+토스트+레시피'},
+  {name:'참치 현미 라이스볼',kcal:440,time:'10분',ingredients:['참치캔','현미','오이','당근','양파'],desc:'참치캔과 현미밥, 신선한 채소를 간장 소스에 버무린 간단하고 든든한 한 그릇 식사예요.',video:'https://www.youtube.com/results?search_query=참치+라이스볼+레시피'},
+  {name:'퀴노아 채소볼',kcal:380,time:'20분',ingredients:['퀴노아','병아리콩','파프리카','오이','올리브오일'],desc:'퀴노아와 병아리콩으로 식물성 단백질을 채우고 신선한 채소를 더한 비건 보울입니다.',video:'https://www.youtube.com/results?search_query=퀴노아+채소볼+레시피'},
+  {name:'소고기 버섯 볶음',kcal:520,time:'15분',ingredients:['소고기','버섯','양파','마늘','올리브오일'],desc:'부드러운 소고기와 버섯을 마늘 향 가득하게 볶아낸 고단백 저탄수 메인 요리입니다.',video:'https://www.youtube.com/results?search_query=소고기+버섯+볶음+레시피'},
+  {name:'고구마 달걀 샐러드',kcal:340,time:'25분',ingredients:['고구마','달걀','시금치','아몬드'],desc:'삶은 고구마와 달걀, 시금치를 곁들인 든든한 다이어트 샐러드입니다.',video:'https://www.youtube.com/results?search_query=고구마+달걀+샐러드+레시피'},
+  {name:'렌틸콩 채소 스튜',kcal:300,time:'30분',ingredients:['렌틸콩','당근','양파','토마토','마늘'],desc:'식물성 단백질이 풍부한 렌틸콩과 채소를 푹 끓여낸 속을 편하게 해주는 스튜입니다.',video:'https://www.youtube.com/results?search_query=렌틸콩+스튜+레시피'},
+  {name:'케일 바나나 스무디볼',kcal:290,time:'10분',ingredients:['케일','바나나','그릭 요거트','블루베리'],desc:'케일과 바나나, 그릭요거트를 블렌딩한 영양 가득 스무디볼로 가벼운 아침 식사에 좋아요.',video:'https://www.youtube.com/results?search_query=케일+스무디볼+레시피'},
+  {name:'가지 애호박 구이',kcal:260,time:'20분',ingredients:['가지','애호박','파프리카','올리브오일','마늘'],desc:'오븐에 구운 가지와 애호박, 파프리카로 만든 가볍고 색감 좋은 채소 요리입니다.',video:'https://www.youtube.com/results?search_query=가지+애호박+구이+레시피'},
+  {name:'치즈 시금치 오믈렛',kcal:360,time:'10분',ingredients:['달걀','치즈','시금치','버섯'],desc:'폭신한 달걀에 치즈와 시금치, 버섯을 채운 단백질 가득 오믈렛입니다.',video:'https://www.youtube.com/results?search_query=치즈+시금치+오믈렛+레시피'},
+  {name:'고등어 레몬 구이',kcal:410,time:'15분',ingredients:['고등어','레몬','마늘','올리브오일'],desc:'고등어를 레몬과 마늘 향으로 깔끔하게 구워낸 오메가3 가득한 메인 요리입니다.',video:'https://www.youtube.com/results?search_query=고등어+구이+레시피'},
+];
+
+let selectedIngredients = [];
+let filteredIngredients = [...INGREDIENTS];
+
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let ringX=window.innerWidth/2,ringY=window.innerHeight/2,mouseX=ringX,mouseY=ringY;
+document.addEventListener('mousemove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';mouseX=e.clientX;mouseY=e.clientY});
+function animateRing(){ringX+=(mouseX-ringX)*0.18;ringY+=(mouseY-ringY)*0.18;cursorRing.style.left=ringX+'px';cursorRing.style.top=ringY+'px';requestAnimationFrame(animateRing)}
+animateRing();
+function bindCursor(){
+  document.querySelectorAll('button,a,.ingredient-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cursor.classList.add('hover');cursorRing.classList.add('hover')});
+    el.addEventListener('mouseleave',()=>{cursor.classList.remove('hover');cursorRing.classList.remove('hover')});
+  });
+}
+
+// 배경을 재료 사진들로 채우는 패턴
+function renderBgFill(){
+  const imgs=INGREDIENTS.map(i=>i.img);
+  const cells=[];
+  for(let i=0;i<50;i++){cells.push(`<div style="background-image:url('${imgs[i%imgs.length]}')"></div>`)}
+  document.getElementById('fridge-bg-fill').innerHTML=cells.join('');
+}
+
+// ===== FRIDGE AI =====
+function renderHashtags(){
+  document.getElementById('fridge-hashtags').innerHTML=HASHTAGS.map(h=>`<button class="hashtag-btn ${h===activeHashtag?'active':''}" onclick="filterByHashtag('${h}')">#${h}</button>`).join('');
+}
+function filterByHashtag(h){
+  activeHashtag=h;
+  renderHashtags();
+  applyFilters();
+}
+function applyFilters(){
+  const q=document.getElementById('ingredient-search').value.toLowerCase().trim();
+  filteredIngredients=INGREDIENTS.filter(i=>(activeHashtag==='전체'||i.cat===activeHashtag)&&i.name.toLowerCase().includes(q));
+  renderIngredients(filteredIngredients);
+}
+function renderIngredients(list=INGREDIENTS){
+  document.getElementById('ingredients-grid').innerHTML=list.map((ing,i)=>`<div class="ingredient-card ${selectedIngredients.includes(ing.name)?'selected':''}" onclick="toggleIngredient('${ing.name}')"><img src="${ing.img}" alt="${ing.name}" loading="lazy" onerror="this.onerror=null;this.src='https://picsum.photos/seed/fridge${i}/200/200'"><div class="ingredient-card-overlay"><div class="ingredient-card-name">${ing.name}</div></div></div>`).join('');
+  bindCursor();
+}
+function searchIngredients(v){applyFilters()}
+function toggleIngredient(name){const idx=selectedIngredients.indexOf(name);if(idx>-1)selectedIngredients.splice(idx,1);else selectedIngredients.push(name);updateSelectedTags();renderIngredients(filteredIngredients)}
+function updateSelectedTags(){const c=document.getElementById('selected-ingredients');if(!selectedIngredients.length){c.innerHTML='<span style="font-size:12px;color:#aaa;letter-spacing:1px">재료를 클릭해서 선택하세요</span>';document.getElementById('fridge-gen-btn').disabled=true;return}c.innerHTML=selectedIngredients.map(n=>`<span class="ingredient-tag">${n}<button class="remove-tag" onclick="toggleIngredient('${n}')">✕</button></span>`).join('');document.getElementById('fridge-gen-btn').disabled=false;bindCursor()}
+
+function generateFridgeRecipe(){
+  if(!selectedIngredients.length)return;
+  document.getElementById('ai-modal').classList.add('open');
+  document.body.classList.add('no-scroll');
+  const grid=document.getElementById('ai-recipe-grid');
+  grid.innerHTML='<span class="ai-loading">선택한 재료로 레시피를 찾고 있습니다...</span>';
+
+  // 선택한 재료와 가장 많이 겹치는 레시피를 찾아 추천
+  const scored=RECIPE_DB.map(r=>{
+    const matched=r.ingredients.filter(i=>selectedIngredients.includes(i));
+    return {...r,matchedCount:matched.length,matched};
+  }).filter(r=>r.matchedCount>0).sort((a,b)=>b.matchedCount-a.matchedCount);
+
+  setTimeout(()=>{
+    if(!scored.length){
+      grid.innerHTML='<div class="ai-no-match">선택한 재료와 어울리는 레시피를 찾지 못했어요. 다른 재료를 더 선택해보세요!</div>';
+      return;
+    }
+    const top=scored.slice(0,3);
+    grid.innerHTML=top.map(r=>`
+      <div class="ai-recipe-card">
+        <div class="ai-recipe-card-match">재료 ${r.matchedCount}/${r.ingredients.length} 일치</div>
+        <div class="ai-recipe-title">${r.name}</div>
+        <div class="ai-recipe-meta">${r.kcal} KCAL · ${r.time}</div>
+        <div class="ai-recipe-content">${r.desc}\n\n사용 재료: ${r.ingredients.join(', ')}</div>
+        <a class="ai-recipe-video" href="${r.video}" target="_blank">▶ 레시피 영상 보러가기</a>
+      </div>
+    `).join('');
+  },400);
+}
+function closeAiModal(){document.getElementById('ai-modal').classList.remove('open');document.body.classList.remove('no-scroll')}
+document.getElementById('ai-modal').addEventListener('click',function(e){if(e.target===this)closeAiModal()});
+
+renderBgFill();
+renderHashtags();
+renderIngredients();
+</script>
+
+
+</body></html>

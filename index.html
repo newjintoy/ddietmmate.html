@@ -1,0 +1,143 @@
+<html lang="ko"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIET MATE</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --yellow:#FACC15;--red:#DC2626;--black:#0A0A0A;
+  --white:#FAFAFA;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--yellow);color:var(--black);
+  font-family:'Pretendard',sans-serif;
+  height:100vh;display:flex;flex-direction:column;overflow:hidden;
+  cursor:none;
+}
+a,button{cursor:none;}
+
+.logo-fixed {
+  position: absolute; top: 30px; left: 50px;
+  font-family:'Anton',sans-serif;font-size:1.9rem;
+  color:var(--black);letter-spacing:1px;text-decoration:none;z-index:100;
+}
+.logo-fixed span{color:var(--red);}
+
+#home{
+  background:var(--yellow);overflow:hidden;
+  position:relative;justify-content:center;align-items:center;
+  width:100%;height:100vh;display:flex;flex-direction:column;
+}
+
+.hero-bg-lines{
+  position:absolute;inset:0;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(0,0,0,0.055) 59px,rgba(0,0,0,0.055) 60px);
+  pointer-events:none;z-index:0;
+}
+
+.word-container {
+  display: flex; flex-direction: column; align-items: center; z-index: 2;
+}
+
+/* 설명 문구 크기 10pt 증가 및 간격 대폭 확대 */
+.sub-text {
+  font-family: 'Pretendard', sans-serif;
+  font-weight: 700;
+  font-size: 2.8rem; /* 크기 확대 */
+  color: var(--black);
+  margin-bottom: 40px; /* WEIGHT와 간격 확보 */
+  opacity: 0.9;
+  letter-spacing: -0.02em;
+}
+
+.hero-word{
+  font-family:'Anton',sans-serif;
+  font-size:clamp(180px,30vw,480px);
+  color:var(--red);
+  line-height:0.82;letter-spacing:-0.04em;
+  cursor:none; text-decoration: none;
+  transition:all 0.45s cubic-bezier(0.25,0.8,0.25,1);
+}
+.hero-word:hover{
+  color:transparent;-webkit-text-stroke:3px var(--red);
+  transform:scale(1.02) rotate(-1.5deg);
+}
+
+.tape-wrap{
+  position:absolute;top:50%;left:0;width:100%;height:72px;
+  transform:translateY(-50%) rotate(-3.5deg);
+  background:#FDE047;border-top:2px solid rgba(0,0,0,0.1);
+  border-bottom:3px solid rgba(0,0,0,0.22);
+  z-index:3;overflow:hidden;
+}
+.tape-inner{
+  width:200%;height:100%;
+  background-image:repeating-linear-gradient(to right,rgba(0,0,0,0.65) 0,rgba(0,0,0,0.65) 1.5px,transparent 1.5px,transparent 8px),
+    repeating-linear-gradient(to right,rgba(0,0,0,0.75) 0,rgba(0,0,0,0.75) 2px,transparent 2px,transparent 40px);
+  background-size:50% 14px,50% 28px;
+  background-repeat:repeat-x;
+  animation: scrollTape 10s linear infinite;
+}
+@keyframes scrollTape {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.bmi-btn {
+  margin-top: 80px; padding: 22px 70px;
+  background: var(--black); color: var(--white);
+  font-family: 'Pretendard', sans-serif; font-weight: 700;
+  font-size: 1.6rem;
+  text-decoration: none; border-radius: 50px;
+  z-index: 5; transition: transform 0.3s;
+  cursor:none;
+}
+.bmi-btn:hover { transform: scale(1.1); background: var(--red); }
+
+/* Custom cursor */
+.cursor{width:20px;height:20px;border:2px solid var(--red);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transition:transform .15s,background .2s;transform:translate(-50%,-50%)}
+.cursor.hover{background:var(--red);transform:translate(-50%,-50%) scale(1.5)}
+.cursor-ring{width:38px;height:38px;border:1px solid rgba(220,38,38,0.35);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,opacity .3s,border-color .3s}
+.cursor-ring.hover{width:56px;height:56px;border-color:var(--red);opacity:.9}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor" style="left: 972px; top: 226px;"></div>
+<div class="cursor-ring" id="cursor-ring" style="left: 1616.52px; top: 776.22px;"></div>
+
+<a class="logo-fixed" href="index.html">DIET<span>MATE</span></a>
+
+<section id="home">
+  <div class="hero-bg-lines"></div>
+
+  <div class="word-container">
+    <p class="sub-text">I'll be your diet mate</p>
+    <a class="hero-word" href="bmi.html">WEIGHT</a>
+    <a href="bmi.html" class="bmi-btn">나의 BMI는?</a>
+  </div>
+
+  <div class="tape-wrap">
+    <div class="tape-inner"></div>
+  </div>
+</section>
+
+<script>
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let ringX=window.innerWidth/2,ringY=window.innerHeight/2,mouseX=ringX,mouseY=ringY;
+document.addEventListener('mousemove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';mouseX=e.clientX;mouseY=e.clientY});
+function animateRing(){ringX+=(mouseX-ringX)*0.18;ringY+=(mouseY-ringY)*0.18;cursorRing.style.left=ringX+'px';cursorRing.style.top=ringY+'px';requestAnimationFrame(animateRing)}
+animateRing();
+document.querySelectorAll('button,a').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.classList.add('hover');cursorRing.classList.add('hover')});
+  el.addEventListener('mouseleave',()=>{cursor.classList.remove('hover');cursorRing.classList.remove('hover')});
+});
+</script>
+
+
+</body></html>
